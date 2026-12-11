@@ -9,3 +9,123 @@
 /* CMS bilingual text editor */
 .admin-form-grid textarea{width:100%;min-height:86px;resize:vertical;border:1px solid #e1e2df;background:#fcfcfa;padding:13px;color:#152b38;outline:none;border-radius:0;font:inherit;line-height:1.6}
 .admin-form-grid textarea:focus{border-color:#b9975b}
+/* MONIZA - Content image display fix */
+
+.service-card {
+  background: #0b2232;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+.service-photo {
+  width: 100%;
+  height: 170px;
+  overflow: hidden;
+}
+
+.service-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .5s;
+}
+
+.service-card:hover .service-photo img {
+  transform: scale(1.05);
+}
+
+.service-card-copy {
+  padding: 25px 28px 30px;
+}
+
+.service-card-copy > span {
+  font-size: 10px;
+  color: #c6a66b;
+}
+
+.service-card h3 {
+  font: 24px "Playfair Display";
+  font-weight: 400;
+  margin: 22px 0 12px;
+}
+
+.service-card p {
+  color: #aab5ba;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.occasion-item {
+  padding: 0;
+  background: #f9f8f4;
+  border-bottom: 2px solid #c6a66b;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.occasion-item > img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  display: block;
+  margin: 0;
+}
+
+.occasion-item-copy {
+  padding: 22px;
+}
+
+.occasion-item span {
+  font: 21px "Playfair Display";
+  display: block;
+}
+
+.occasion-item p {
+  font-size: 11px;
+  color: #788188;
+  line-height: 1.6;
+}
+
+.addon-card {
+  background: #f7f5f0;
+  overflow: hidden;
+}
+
+.addon-card > img {
+  display: block;
+  width: 100%;
+  height: 155px;
+  object-fit: cover;
+}
+
+.addon-card-copy {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 7px 12px;
+}
+
+.addon-grid svg {
+  color: #b9975b;
+  width: 18px;
+  grid-row: span 2;
+}
+
+.addon-grid span {
+  font: 20px "Playfair Display";
+}
+
+.addon-grid small {
+  font-size: 11px;
+  color: #788188;
+}
+
+.service-photo img,
+.occasion-item img,
+.addon-card img,
+.package-photo img,
+.gallery-grid img {
+  object-position: center;
+}
