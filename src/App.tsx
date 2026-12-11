@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Anchor, ArrowDown, ArrowRight, CalendarDays, Check, ChevronDown, Clock3, Globe2, Instagram, Mail, MapPin, Menu, MessageCircle, Phone, ShieldCheck, Ship, Users, X } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
