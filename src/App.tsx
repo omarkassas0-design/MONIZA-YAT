@@ -18,7 +18,95 @@ function App(){
  const visible=(key:string)=>data[key]||[];
  const active=(key:string)=>visible(key).filter(x=>x.active!==false);
  const services=active("services"),packages=active("packages"),addons=active("addons"),gallery=active("gallery"),reviews=active("testimonials");
- const submitBooking=async(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();setBusy(true);setNotice("");const form=e.currentTarget;const f=new FormData(form);if(String(f.get("website")||"").trim()){setBusy(false);return;}if(!String(f.get("date")||"")){setNotice(lang==="tr"?"Lütfen tarih seçin.":"Please select a date.");setBusy(false);return;}const packageId=String(f.get("package")||"");const selected=Array.from(form.querySelectorAll<HTMLInputElement>('input[name="addons"]:checked')).map((x:HTMLInputElement)=>x.value);const payload={name:String(f.get("name")),email:String(f.get("email")),phone:String(f.get("phone")),preferred_date:String(f.get("date"))||null,preferred_time:String(f.get("time"))||null,guests:Number(f.get("guests")),occasion:"",package_id:packageId||null,package_name:packages.find(x=>x.id===packageId)?.title_en||null,addons:selected,message:String(f.get("message")),status:"new"};try{if(!supabase)throw new Error("Supabase is not configured. Check VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.");const {error}=await supabase.from("reservations").insert(payload);if(error)throw error;setNotice(t.success);form.reset();}catch(error:any){console.error("MONIZA BOOKING SUBMISSION FAILED:",error);const details=[error?.message,error?.details,error?.hint,error?.code?`Code: ${error.code}`:""].filter(Boolean).join(" | ");setNotice(details||t.error);}finally{setBusy(false);}};
+ const submitBooking=async(e:FormEvent<HTMLFormElement>)=>{
+  e.preventDefault();
+  setBusy(true);
+  setNotice("");
+
+  const form=e.currentTarget;
+  const f=new FormData(form);
+
+  if(String(f.get("website")||"").trim()){
+   setBusy(false);
+   return;
+  }
+
+  if(!String(f.get("date")||"")){
+   setNotice(lang==="tr"?"Lütfen tarih seçin.":"Please select a date.");
+   setBusy(false);
+   return;
+  }
+
+  const whatsappNumber=String(settings.whatsapp||"").replace(/\\D/g,"");
+  if(!whatsappNumber){
+   setNotice(lang==="tr"
+    ?"WhatsApp numarası henüz ayarlanmamış. Lütfen bizimle doğrudan iletişime geçin."
+    :"WhatsApp number is not configured yet. Please contact us directly.");
+   setBusy(false);
+   return;
+  }
+
+  const packageId=String(f.get("package")||"");
+  const selectedIds=Array.from(
+   form.querySelectorAll<HTMLInputElement>('input[name="addons"]:checked')
+  ).map((x:HTMLInputElement)=>x.value);
+
+  const selectedAddons=selectedIds.map(id=>{
+   const addon=addons.find(a=>String(a.title_en)===id);
+   return addon?text(addon,"title_en","title_tr"):id;
+  });
+
+  const customerName=String(f.get("name")||"").trim();
+  const customerEmail=String(f.get("email")||"").trim();
+  const customerPhone=String(f.get("phone")||"").trim();
+  const bookingDate=String(f.get("date")||"");
+  const bookingTime=String(f.get("time")||"").trim();
+  const guests=String(f.get("guests")||"");
+  const selectedPackage=packages.find(x=>String(x.id)===packageId);
+  const packageTitle=selectedPackage?text(selectedPackage,"title_en","title_tr"):"—";
+  const additionalMessage=String(f.get("message")||"").trim();
+
+  const lines=lang==="tr"
+   ?[
+    "Merhaba MONIZA YACHT, rezervasyon talebim var.",
+    "",
+    `Ad Soyad: ${customerName}`,
+    `E-posta: ${customerEmail}`,
+    `Telefon: ${customerPhone}`,
+    `Tarih: ${bookingDate}`,
+    `Saat: ${bookingTime||"Belirtilmedi"}`,
+    `Misafir Sayısı: ${guests}`,
+    `Paket / Deneyim: ${packageTitle}`,
+    `Ek Hizmetler: ${selectedAddons.length?selectedAddons.join(", "):"Yok"}`,
+    `Ek Mesaj: ${additionalMessage||"Yok"}`,
+    "",
+    "Müsaitlik ve detaylar hakkında bilgi verebilir misiniz?"
+   ]
+   :[
+    "Hello MONIZA YACHT, I would like to make a booking enquiry.",
+    "",
+    `Full Name: ${customerName}`,
+    `Email: ${customerEmail}`,
+    `Phone: ${customerPhone}`,
+    `Preferred Date: ${bookingDate}`,
+    `Preferred Time: ${bookingTime||"Not specified"}`,
+    `Number of Guests: ${guests}`,
+    `Package / Experience: ${packageTitle}`,
+    `Additional Services: ${selectedAddons.length?selectedAddons.join(", "):"None"}`,
+    `Additional Message: ${additionalMessage||"None"}`,
+    "",
+    "Could you please confirm availability and provide further details?"
+   ];
+
+  const whatsappUrl=`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join("\\n"))}`;
+  window.open(whatsappUrl,"_blank","noopener,noreferrer");
+
+  setNotice(lang==="tr"
+   ?"WhatsApp açıldı. Talebinizi göndermek için WhatsApp'ta Gönder'e basın."
+   :"WhatsApp has opened with your booking details. Press Send in WhatsApp to submit your enquiry.");
+
+  setBusy(false);
+ };
  const signIn=async(e:FormEvent)=>{e.preventDefault();if(!supabase)return alert("Add Supabase credentials to .env");const {error}=await supabase.auth.signInWithPassword({email,password});if(error)alert(error.message);};
  const saveSettings=async()=>{if(!supabase)return;const {error}=await supabase.from("site_settings").upsert({id:1,...settings,updated_at:new Date().toISOString()});alert(error?.message||"Settings saved.");};
  const blank=(key:string):Row=>key==="gallery"?{image_url:"",caption_en:"",caption_tr:"",active:true,sort_order:visible(key).length+1}:key==="testimonials"?{customer_name:"",quote_en:"",quote_tr:"",rating:5,active:true,sort_order:visible(key).length+1}:{title_en:"",title_tr:"",description_en:"",description_tr:"",image:"",price:"On request",duration:"",category_en:"",category_tr:"",featured:false,active:true,sort_order:visible(key).length+1};
