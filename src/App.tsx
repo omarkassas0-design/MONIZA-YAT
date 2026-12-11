@@ -43,7 +43,45 @@ function App(){
  <section className="intro section" id="yacht"><div className="intro-image"><img src={settings.intro_image||fallbackSettings.intro_image}/><span>01 / THE YACHT</span></div><div className="intro-copy"><small className="eyebrow">{copy("intro_kicker")}</small><h2>{copy("intro_title").split("\\n").map(x=><span>{x}</span>)}</h2><p>{copy("intro_description")}</p><div className="specs"><small>{t.specs}</small><div><span><Users/>{settings.capacity} <small>{t.capacity}</small></span><span><Ship/>{settings.cabins} <small>{t.cabins}</small></span><span><Anchor/>{settings.crew} <small>{t.crew}</small></span><span><RulerIcon/>{settings.length||"—"} <small>{t.length}</small></span></div></div><a className="line-link" href="#booking">DISCOVER MONIZA <ArrowUpRight/></a></div></section>
  <section className="section dark-section" id="experiences"><div className="section-heading"><small className="eyebrow">{copy("services_kicker")}</small><h2>{copy("services_title")}</h2><p>{copy("services_description")}</p></div><div className="service-grid">{services.map((s,i)=><article className="service-card" key={s.id||i}>{imageOf(s)&&<img className="content-card-image" src={imageOf(s)} alt={text(s,"title_en","title_tr")} loading="lazy" style={{width:"100%",height:170,objectFit:"cover",display:"block",marginBottom:22}}/>}<span>0{i+1}</span><h3>{text(s,"title_en","title_tr")}</h3><p>{text(s,"description_en","description_tr")}</p></article>)}</div></section>
  <section className="section packages-section" id="packages"><div className="section-heading split"><div><small className="eyebrow">{copy("packages_kicker")}</small><h2>{copy("packages_title")}</h2></div><p>{copy("packages_description")}</p></div><div className="package-grid">{packages.map(p=><article className="package-card"><div className="package-photo"><img src={imageOf(p)||fallbackSettings.hero_image} alt={text(p,"title_en","title_tr")} loading="lazy"/>{p.featured&&<span>FEATURED</span>}</div><div className="package-copy"><small>{text(p,"category_en","category_tr")}</small><h3>{text(p,"title_en","title_tr")}</h3><p>{text(p,"description_en","description_tr")}</p><div className="package-meta"><span><Clock3/>{p.duration}</span><strong>{p.price||"On request"}</strong></div><a href="#booking">{t.book}<ArrowRight/></a></div></article>)}</div></section>
- <section className="section addons-section"><div className="section-heading"><small className="eyebrow">{copy("addons_kicker")}</small><h2>{copy("addons_title")}</h2></div><div className="addon-grid">{addons.map((a,i)=><div key={a.id||i}>{imageOf(a)&&<img src={imageOf(a)} alt={text(a,"title_en","title_tr")} loading="lazy" style={{gridColumn:"1 / -1",width:"100%",height:150,objectFit:"cover",display:"block"}}/>}<Check/><span>{text(a,"title_en","title_tr")}</span><small>{text(a,"description_en","description_tr")}</small></div>)}</div></section>
+ <style>{`
+  .addons-section{padding:84px 8%;background:#ebe8df}
+  .addons-section .section-heading{margin-bottom:34px}
+  .addons-section .addon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+  .addons-section .addon-card{background:#f8f6f1;border:1px solid rgba(20,39,49,.09);display:flex;flex-direction:column;min-width:0;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease}
+  .addons-section .addon-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(20,39,49,.08)}
+  .addons-section .addon-image{width:100%;height:155px;object-fit:cover;display:block}
+  .addons-section .addon-content{padding:19px 21px 20px;display:flex;flex:1;flex-direction:column}
+  .addons-section .addon-title-row{display:flex;align-items:flex-start;gap:10px}
+  .addons-section .addon-title-row svg{width:17px;height:17px;color:#b89a5a;flex:0 0 17px;margin-top:3px}
+  .addons-section .addon-title-row h3{margin:0;color:#172a35;font-size:18px;line-height:1.4;font-weight:500}
+  .addons-section .addon-description{margin:9px 0 0 27px;color:#77766f;font-size:13px;line-height:1.65}
+  .addons-section .addon-price{margin:15px 0 0 27px;padding-top:11px;border-top:1px solid rgba(20,39,49,.12);color:#a4874d;font-size:16px;line-height:1.4;font-weight:600}
+  @media(max-width:900px){.addons-section .addon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){.addons-section{padding:58px 6%}.addons-section .addon-grid{grid-template-columns:1fr;gap:14px}.addons-section .addon-title-row h3{font-size:17px}}
+`}</style>
+<section className="section addons-section" id="addons">
+  <div className="section-heading">
+    <small className="eyebrow">{copy("addons_kicker")}</small>
+    <h2>{copy("addons_title")}</h2>
+  </div>
+  <div className="addon-grid">
+    {addons.map((a,i)=>(
+      <article className="addon-card" key={a.id||i}>
+        {imageOf(a)&&<img className="addon-image" src={imageOf(a)} alt={text(a,"title_en","title_tr")} loading="lazy"/>}
+        <div className="addon-content">
+          <div className="addon-title-row">
+            <Check/>
+            <h3>{text(a,"title_en","title_tr")}</h3>
+          </div>
+          {(a.description_en||a.description_tr)&&<p className="addon-description">{text(a,"description_en","description_tr")}</p>}
+          {a.price!==null&&a.price!==undefined&&String(a.price).trim()!==""&&(
+            <div className="addon-price">{a.price}</div>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
  {reviews.length>0&&<section className="section reviews-section"><div className="section-heading"><small className="eyebrow">{copy("reviews_kicker")}</small><h2>{copy("reviews_title")}</h2></div><div className="review-grid">{reviews.map(r=><article><div>{"★".repeat(r.rating||5)}</div><p>“{text(r,"quote_en","quote_tr")}”</p><b>{r.customer_name}</b></article>)}</div></section>}
  <section className="section gallery-section" id="gallery"><div className="section-heading"><small className="eyebrow">{copy("gallery_kicker")}</small><h2>{copy("gallery_title")}</h2></div><div className="gallery-grid">{gallery.map(g=><figure><img src={g.image_url}/>{(g.caption_en||g.caption_tr)&&<figcaption>{text(g,"caption_en","caption_tr")}</figcaption>}</figure>)}</div></section>
  <section className="location-section" id="location"><div><small className="eyebrow">{copy("location_kicker")}</small><h2>{copy("location_title")}</h2><p>{copy("location_description")}</p><p className="location-name"><MapPin/>{settings.location_name}</p><a className="gold" href={settings.maps_url} target="_blank" rel="noreferrer">{t.map}<ArrowUpRight/></a><small className="muted">{copy("location_note")}</small></div><a className="location-image" href={settings.maps_url} target="_blank" rel="noreferrer"><img src={settings.location_image||fallbackSettings.location_image}/><span><MapPin/> GOOGLE MAPS</span></a></section>
